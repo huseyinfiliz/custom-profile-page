@@ -11,4 +11,6 @@ jobs:
     with:
       enable_backend_testing: true
       enable_phpstan: true
+      # ezyang/htmlpurifier 4.19.x currently supports up to PHP 8.5.
+      php_versions: '["8.3", "8.4", "8.5"]'
       backend_directory: .
