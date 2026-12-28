@@ -107,18 +107,36 @@
     padding: 0;
 
     input,
-    select,
     textarea,
     .ColorInput {
       max-width: 100%;
       width: 100%;
     }
+
+    .Select select {
+      width: auto;
+      min-width: 220px;
+      padding-inline-end: 36px;
+    }
   }
 
   .AdminPage-settingsForm--sectioned {
+    --gap: 20px;
     display: flex;
     flex-direction: column;
     gap: 20px;
+
+    > .Form-body > .SettingsSection:first-child {
+      border-top: 1px solid var(--control-bg);
+    }
+
+    > .Form-body > .Form-controls {
+      position: static;
+      margin-top: 0;
+      padding: 4px 0 0;
+      border-top: 0;
+      background: transparent;
+    }
   }
 
   .SettingsSection {
