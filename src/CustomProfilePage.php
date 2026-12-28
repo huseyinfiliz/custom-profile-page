@@ -46,7 +46,7 @@ class CustomProfilePage extends AbstractModel
         $format = $settings->get('huseyinfiliz-custom-profile-page.content_format', 'markdown');
 
         if ($format === 'html') {
-            return $this->sanitizeHtml($this->content);
+            return $this->sanitizeHtml($this->content, $settings);
         }
 
         if ($format === 'text') {
@@ -62,10 +62,9 @@ class CustomProfilePage extends AbstractModel
         return $formatter->render($xml, $context);
     }
 
-    public function sanitizeHtml(string $html): string
+    public function sanitizeHtml(string $html, ?SettingsRepositoryInterface $settings = null): string
     {
-        /** @var SettingsRepositoryInterface $settings */
-        $settings = resolve(SettingsRepositoryInterface::class);
+        $settings ??= resolve(SettingsRepositoryInterface::class);
         $allowedTags = $settings->get(
             'huseyinfiliz-custom-profile-page.allowed_html_tags',
             'b,i,u,strong,em,a,br,p,ul,ol,li,blockquote,code,pre'

@@ -9,9 +9,6 @@ use Flarum\Api\Schema;
 use Flarum\Extend;
 use Flarum\User\User;
 use HuseyinFiliz\CustomProfilePage\Access\CustomProfilePagePolicy;
-use HuseyinFiliz\CustomProfilePage\Api\Controller\CreateCustomPageController;
-use HuseyinFiliz\CustomProfilePage\Api\Controller\ShowCustomPageController;
-use HuseyinFiliz\CustomProfilePage\Api\Controller\UpdateCustomPageController;
 use HuseyinFiliz\CustomProfilePage\Api\Resource\CustomProfilePageResource;
 
 return [
@@ -24,11 +21,6 @@ return [
         ->css(__DIR__.'/less/admin.less'),
 
     new Extend\Locales(__DIR__.'/locale'),
-
-    (new Extend\Routes('api'))
-        ->get('/users/{id}/custom-page', 'custom-profile-page.show', ShowCustomPageController::class)
-        ->post('/users/{id}/custom-page', 'custom-profile-page.create', CreateCustomPageController::class)
-        ->patch('/users/{id}/custom-page', 'custom-profile-page.update', UpdateCustomPageController::class),
 
     (new Extend\Model(User::class))
         ->hasOne('customPage', CustomProfilePage::class, 'user_id'),

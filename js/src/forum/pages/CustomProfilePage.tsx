@@ -2,6 +2,7 @@ import UserPage from 'flarum/forum/components/UserPage';
 import app from 'flarum/forum/app';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Button from 'flarum/common/components/Button';
+import extractText from 'flarum/common/utils/extractText';
 import EditCustomPageModal from '../components/EditCustomPageModal';
 import type CustomProfilePageModel from '../models/CustomProfilePage';
 import type User from 'flarum/common/models/User';
@@ -12,6 +13,7 @@ export default class CustomProfilePage extends UserPage {
   error: string | null = null;
   customPage: CustomProfilePageModel | null = null;
   permissionDenied: boolean = false;
+  private mediaTimer: number | null = null;
 
   oninit(vnode: Mithril.Vnode) {
     super.oninit(vnode);
@@ -26,7 +28,7 @@ export default class CustomProfilePage extends UserPage {
 
   show(user: User) {
     super.show(user);
-    this.loadCustomPage();
+    this.loadCustomPage(user);
   }
 
   oncreate(vnode: Mithril.VnodeDOM) {
@@ -39,6 +41,14 @@ export default class CustomProfilePage extends UserPage {
     this.processMediaLinks();
   }
 
+  onremove(vnode: Mithril.VnodeDOM) {
+    super.onremove(vnode);
+    if (this.mediaTimer !== null) {
+      window.clearTimeout(this.mediaTimer);
+      this.mediaTimer = null;
+    }
+  }
+
   processMediaLinks() {
     const enableMediaEmbeds = app.forum?.attribute<boolean>('huseyinfiliz-custom-profile-page.enable_media_embeds');
 
@@ -46,7 +56,12 @@ export default class CustomProfilePage extends UserPage {
       return;
     }
 
-    setTimeout(() => {
+    if (this.mediaTimer !== null) {
+      window.clearTimeout(this.mediaTimer);
+    }
+
+    this.mediaTimer = window.setTimeout(() => {
+      this.mediaTimer = null;
       const content = this.element?.querySelector('.CustomProfilePage-content');
       if (!content) return;
 
@@ -77,7 +92,10 @@ export default class CustomProfilePage extends UserPage {
           iframe.src = `https://www.youtube.com/embed/${videoId}`;
           iframe.width = '560';
           iframe.height = '315';
-          iframe.frameBorder = '0';
+          iframe.style.border = '0';
+          iframe.loading = 'lazy';
+          iframe.title = 'YouTube video player';
+          iframe.referrerPolicy = 'strict-origin-when-cross-origin';
           iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
           iframe.allowFullscreen = true;
           iframe.style.maxWidth = '100%';
@@ -163,14 +181,28 @@ export default class CustomProfilePage extends UserPage {
             </Button>
           )}
         </div>
-        <div className="CustomProfilePage-content Post-body">{contentHtml ? m.trust(contentHtml) : this.renderEmpty(canEdit)}</div>
+        <div className="CustomProfilePage-content Post-body">{contentHtml ? m.trust(contentHtml) : this.renderEmpty(isOwnPage && !!canEditOwn)}</div>
       </div>
     );
   }
 
-  loadCustomPage() {
-    if (!this.user) {
-      setTimeout(() => this.loadCustomPage(), 100);
+  loadCustomPage(user: User | null = this.user) {
+    if (!user) {
+      this.loading = false;
+      return;
+    }
+
+    const canView = !!(
+      app.forum?.attribute<boolean>('canViewCustomPage') ||
+      app.forum?.attribute<boolean>('canModerateCustomPage') ||
+      (app.session.user?.id() === user.id() && app.forum?.attribute<boolean>('canEditOwnCustomPage'))
+    );
+
+    if (!canView) {
+      this.permissionDenied = true;
+      this.loading = false;
+      this.customPage = null;
+      m.redraw();
       return;
     }
 
@@ -179,26 +211,34 @@ export default class CustomProfilePage extends UserPage {
     this.permissionDenied = false;
     this.customPage = null;
 
-    app
-      .request<any>({
-        method: 'GET',
-        url: app.forum.attribute('apiUrl') + '/users/' + this.user.id() + '/custom-page',
-      })
-      .then((response: any) => {
-        if (response.data) {
-          this.customPage = app.store.pushPayload<CustomProfilePageModel>(response);
-        }
+    const requestedUserId = user.id();
+
+    app.store
+      .find<CustomProfilePageModel[]>(
+        'custom-profile-pages',
+        {
+          filter: { user: user.id() },
+          page: { limit: 1, total: 0 },
+        },
+        undefined,
+        { errorHandler: () => {} }
+      )
+      .then((pages) => {
+        if (this.user?.id() !== requestedUserId) return;
+        this.customPage = pages[0] ?? null;
       })
       .catch((error: any) => {
-        if (error.status === 403) {
+        if (this.user?.id() !== requestedUserId) return;
+        if (error?.status === 403) {
           this.permissionDenied = true;
-        } else if (error.status === 404) {
+        } else if (error?.status === 404) {
           this.customPage = null;
         } else {
-          this.error = app.translator.trans('huseyinfiliz-custom-profile-page.forum.errors.load_failed') as string;
+          this.error = extractText(app.translator.trans('huseyinfiliz-custom-profile-page.forum.errors.load_failed'));
         }
       })
       .finally(() => {
+        if (this.user?.id() !== requestedUserId) return;
         this.loading = false;
         m.redraw();
       });

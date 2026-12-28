@@ -2,10 +2,12 @@ import app from 'flarum/forum/app';
 import CustomProfilePage from './models/CustomProfilePage';
 import addUserProfilePage from './addUserProfilePage';
 
-app.initializers.add('huseyinfiliz/custom-profile-page', () => {
-  // Model'i kaydet
-  app.store.models['custom-profile-pages'] = CustomProfilePage;
+app.initializers.add(
+  'huseyinfiliz/custom-profile-page',
+  () => {
+    app.store.models['custom-profile-pages'] = CustomProfilePage;
 
-  // User profile page ekle
-  addUserProfilePage();
-});
+    addUserProfilePage();
+  },
+  10
+);

@@ -115,6 +115,7 @@ export default class EditCustomPageModal extends FormModal<IEditCustomPageModalA
       {
         type: 'button',
         title: name,
+        'aria-label': name,
         onclick: (e: Event) => {
           e.preventDefault();
           this.insertMarkdown(before, after);
@@ -147,6 +148,7 @@ export default class EditCustomPageModal extends FormModal<IEditCustomPageModalA
 
   renderTextarea() {
     return m('textarea.FormControl', {
+      name: 'content',
       rows: 20,
       value: this.contentText(),
       oninput: (e: InputEvent) => {
@@ -160,46 +162,33 @@ export default class EditCustomPageModal extends FormModal<IEditCustomPageModalA
     });
   }
 
-  onsubmit(e?: Event) {
-    if (e) e.preventDefault();
+  onsubmit(e: SubmitEvent) {
+    e.preventDefault();
     if (this.loading) return;
 
     this.loading = true;
+    this.alertAttrs = null;
 
-    const userId = this.attrs.user.id();
-    const data = {
-      type: 'custom-profile-pages',
-      attributes: {
-        content: this.contentText(),
-      },
-    };
+    const content = this.contentText();
+    const request = this.attrs.customPage
+      ? this.attrs.customPage.save({ content }, { errorHandler: this.onerror.bind(this) })
+      : app.store
+          .createRecord<CustomProfilePage>('custom-profile-pages')
+          .save({ userId: Number(this.attrs.user.id()), content }, { errorHandler: this.onerror.bind(this) });
 
-    const method = this.attrs.customPage ? 'PATCH' : 'POST';
-    const url = `${app.forum.attribute('apiUrl')}/users/${userId}/custom-page`;
-
-    app
-      .request<any>({
-        method,
-        url,
-        body: { data },
-      })
-      .then((response: any) => {
+    request
+      .then((page) => {
         this.loading = false;
-
-        if (response.data) {
-          const page = app.store.pushPayload<CustomProfilePage>(response);
-          if (this.attrs.onSave) {
-            this.attrs.onSave(page);
-          }
-        }
-
+        this.attrs.onSave?.(page);
         this.hide();
         m.redraw();
       })
       .catch(() => {
         this.loading = false;
 
-        app.alerts.show({ type: 'error' }, app.translator.trans('huseyinfiliz-custom-profile-page.forum.edit_modal.error'));
+        if (!this.alertAttrs) {
+          app.alerts.show({ type: 'error' }, app.translator.trans('huseyinfiliz-custom-profile-page.forum.edit_modal.error'));
+        }
 
         m.redraw();
       });
