@@ -6,7 +6,10 @@ huseyinfiliz-custom-profile-page:
       tab_icon_help: "Example: fas fa-file-alt, fas fa-user, fas fa-star"
       url_slug: URL Slug
       url_slug_help: "The URL path for the custom page (e.g., 'customPage' makes /u/username/customPage). Use only letters, numbers, dashes, and underscores."
+      url_slug_invalid: "The URL slug may only contain letters, numbers, dashes, and underscores (max 64 characters)."
+      url_slug_reserved: "This URL slug is reserved by Flarum profile routes."
       content_format: Content Format
+      content_format_invalid: "Invalid content format selected."
       format_markdown: Markdown
       format_html: HTML
       format_text: Plain Text
@@ -40,6 +43,19 @@ huseyinfiliz-custom-profile-page:
       markdown_help: "You can use Markdown formatting: **bold**, *italic*, [link](url), `code`, etc."
       html_help: "You can use the following HTML tags: {tags}"
       text_help: "Plain text only. No HTML or Markdown formatting allowed."
+      toolbar:
+        heading: Heading
+        bold: Bold
+        italic: Italic
+        strikethrough: Strikethrough
+        quote: Quote
+        spoiler: Spoiler
+        code: Code
+        link: Link
+        image: Image
+        bulleted_list: Bulleted List
+        numbered_list: Numbered List
+        mention: Mention
     
     errors:
       permission_denied: You do not have permission to view this page

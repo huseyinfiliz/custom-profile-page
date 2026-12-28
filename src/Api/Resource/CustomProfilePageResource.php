@@ -98,8 +98,8 @@ class CustomProfilePageResource extends Resource\AbstractDatabaseResource
     public function sorts(): array
     {
         return [
-            SortColumn::make('updatedAt', 'updated_at'),
-            SortColumn::make('createdAt', 'created_at'),
+            SortColumn::make('updatedAt')->column('updated_at'),
+            SortColumn::make('createdAt')->column('created_at'),
         ];
     }
 

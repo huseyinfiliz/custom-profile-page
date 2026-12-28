@@ -8,6 +8,7 @@ use Flarum\Formatter\Formatter;
 use Flarum\Foundation\EventGeneratorTrait;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\User;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property int $id
@@ -86,7 +87,10 @@ class CustomProfilePage extends AbstractModel
         return (new \HTMLPurifier($config))->purify($html);
     }
 
-    public function user()
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }

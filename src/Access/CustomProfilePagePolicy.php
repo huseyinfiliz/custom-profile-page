@@ -11,7 +11,7 @@ class CustomProfilePagePolicy extends AbstractPolicy
     /**
      * Check whether the actor can view a custom profile page.
      */
-    public function view(User $actor, CustomProfilePage $page)
+    public function view(User $actor, CustomProfilePage $page): string
     {
         if (! $actor->can('viewForum')) {
             return $this->deny();
@@ -31,7 +31,7 @@ class CustomProfilePagePolicy extends AbstractPolicy
     /**
      * Check whether the actor can update a custom profile page.
      */
-    public function update(User $actor, CustomProfilePage $page)
+    public function update(User $actor, CustomProfilePage $page): string
     {
         if ($actor->hasPermission('user.moderateCustomPage')) {
             return $this->allow();
@@ -47,7 +47,7 @@ class CustomProfilePagePolicy extends AbstractPolicy
     /**
      * Check whether the actor can create a custom profile page.
      */
-    public function create(User $actor, CustomProfilePage $page)
+    public function create(User $actor, CustomProfilePage $page): string
     {
         if ($actor->hasPermission('user.moderateCustomPage')) {
             return $this->allow();
@@ -65,7 +65,7 @@ class CustomProfilePagePolicy extends AbstractPolicy
     /**
      * Check whether the actor can delete a custom profile page.
      */
-    public function delete(User $actor, CustomProfilePage $page)
+    public function delete(User $actor, CustomProfilePage $page): string
     {
         if ($actor->hasPermission('user.moderateCustomPage')) {
             return $this->allow();

@@ -2,6 +2,7 @@ import app from 'flarum/forum/app';
 import FormModal, { IFormModalAttrs } from 'flarum/common/components/FormModal';
 import Button from 'flarum/common/components/Button';
 import Stream from 'flarum/common/utils/Stream';
+import extractText from 'flarum/common/utils/extractText';
 import type User from 'flarum/common/models/User';
 import type CustomProfilePage from '../models/CustomProfilePage';
 import type Mithril from 'mithril';
@@ -94,28 +95,30 @@ export default class EditCustomPageModal extends FormModal<IEditCustomPageModalA
 
   renderMarkdownToolbar() {
     return m('.MarkdownToolbar.ButtonGroup', [
-      this.toolbarButton('Heading', 'fas fa-heading', '\n## ', ''),
-      this.toolbarButton('Bold', 'fas fa-bold', '**', '**'),
-      this.toolbarButton('Italic', 'fas fa-italic', '*', '*'),
-      this.toolbarButton('Strikethrough', 'fas fa-strikethrough', '~~', '~~'),
-      this.toolbarButton('Quote', 'fas fa-quote-left', '\n> ', ''),
-      this.toolbarButton('Spoiler', 'fas fa-eye-slash', '>!', '!<'),
-      this.toolbarButton('Code', 'fas fa-code', '`', '`'),
-      this.toolbarButton('Link', 'fas fa-link', '[', '](url)'),
-      this.toolbarButton('Image', 'fas fa-image', '![', '](image-url)'),
-      this.toolbarButton('Bulleted List', 'fas fa-list-ul', '\n- ', ''),
-      this.toolbarButton('Numbered List', 'fas fa-list-ol', '\n1. ', ''),
-      this.toolbarButton('Mention', 'fas fa-at', '@', ''),
+      this.toolbarButton('heading', 'fas fa-heading', '\n## ', ''),
+      this.toolbarButton('bold', 'fas fa-bold', '**', '**'),
+      this.toolbarButton('italic', 'fas fa-italic', '*', '*'),
+      this.toolbarButton('strikethrough', 'fas fa-strikethrough', '~~', '~~'),
+      this.toolbarButton('quote', 'fas fa-quote-left', '\n> ', ''),
+      this.toolbarButton('spoiler', 'fas fa-eye-slash', '>!', '!<'),
+      this.toolbarButton('code', 'fas fa-code', '`', '`'),
+      this.toolbarButton('link', 'fas fa-link', '[', '](url)'),
+      this.toolbarButton('image', 'fas fa-image', '![', '](image-url)'),
+      this.toolbarButton('bulleted_list', 'fas fa-list-ul', '\n- ', ''),
+      this.toolbarButton('numbered_list', 'fas fa-list-ol', '\n1. ', ''),
+      this.toolbarButton('mention', 'fas fa-at', '@', ''),
     ]);
   }
 
-  toolbarButton(name: string, icon: string, before: string, after: string) {
+  toolbarButton(key: string, icon: string, before: string, after: string) {
+    const label = extractText(app.translator.trans(`huseyinfiliz-custom-profile-page.forum.edit_modal.toolbar.${key}`));
+
     return m(
       'button.Button.Button--icon.Button--link',
       {
         type: 'button',
-        title: name,
-        'aria-label': name,
+        title: label,
+        'aria-label': label,
         onclick: (e: Event) => {
           e.preventDefault();
           this.insertMarkdown(before, after);

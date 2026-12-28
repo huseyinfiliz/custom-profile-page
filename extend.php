@@ -7,9 +7,11 @@ use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;
 use Flarum\Api\Schema;
 use Flarum\Extend;
+use Flarum\Settings\Event\Saving as SettingsSaving;
 use Flarum\User\User;
 use HuseyinFiliz\CustomProfilePage\Access\CustomProfilePagePolicy;
 use HuseyinFiliz\CustomProfilePage\Api\Resource\CustomProfilePageResource;
+use HuseyinFiliz\CustomProfilePage\Listener\ValidateSettings;
 
 return [
     (new Extend\Frontend('forum'))
@@ -49,6 +51,9 @@ return [
             }
         }),
 
+    (new Extend\Event())
+        ->listen(SettingsSaving::class, ValidateSettings::class),
+
     (new Extend\Settings())
         ->default('huseyinfiliz-custom-profile-page.tab_icon', 'fas fa-file-alt')
         ->default('huseyinfiliz-custom-profile-page.tab_title', 'Custom Page')
@@ -57,6 +62,7 @@ return [
         ->default('huseyinfiliz-custom-profile-page.allowed_html_tags', 'b,i,u,strong,em,a,br,p,ul,ol,li,blockquote,code,pre')
         ->default('huseyinfiliz-custom-profile-page.default_template', '')
         ->default('huseyinfiliz-custom-profile-page.enable_media_embeds', '1')
+        ->resetWhen('huseyinfiliz-custom-profile-page.url_slug', fn ($value) => is_string($value) ? trim($value) === '' : $value === null)
         ->serializeToForum('huseyinfiliz-custom-profile-page.tab_title', 'huseyinfiliz-custom-profile-page.tab_title')
         ->serializeToForum('huseyinfiliz-custom-profile-page.tab_icon', 'huseyinfiliz-custom-profile-page.tab_icon')
         ->serializeToForum('huseyinfiliz-custom-profile-page.url_slug', 'huseyinfiliz-custom-profile-page.url_slug')

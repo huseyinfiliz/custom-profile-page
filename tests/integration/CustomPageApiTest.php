@@ -217,4 +217,79 @@ class CustomPageApiTest extends TestCase
         $this->assertSame($status, $response->getStatusCode(), (string) $response->getBody());
         $this->assertSame($status !== 204, $this->database()->table('custom_profile_pages')->where('id', 1)->exists());
     }
+
+    public static function validUrlSlugCases(): array
+    {
+        return [
+            'hyphenated' => ['about-me'],
+            'underscored' => ['bio_2'],
+        ];
+    }
+
+    #[DataProvider('validUrlSlugCases')]
+    public function test_settings_accepts_valid_url_slugs(string $slug): void
+    {
+        $request = $this->requestWithJsonBody(
+            $this->request('POST', '/api/settings', ['authenticatedAs' => 1])->withAttribute('bypassCsrfToken', true),
+            ['huseyinfiliz-custom-profile-page.url_slug' => $slug]
+        );
+        $response = $this->send($request);
+        $this->assertSame(204, $response->getStatusCode(), (string) $response->getBody());
+        $this->assertSame($slug, $this->database()->table('settings')->where('key', 'huseyinfiliz-custom-profile-page.url_slug')->value('value'));
+    }
+
+    public static function invalidUrlSlugCases(): array
+    {
+        return [
+            'slash' => ['bad/slug'],
+            'space' => ['has space'],
+            'query char' => ['foo?bar'],
+            'too long' => [str_repeat('a', 65)],
+            'reserved posts' => ['posts'],
+            'reserved discussions mixed case' => ['Discussions'],
+            'reserved security' => ['security'],
+        ];
+    }
+
+    #[DataProvider('invalidUrlSlugCases')]
+    public function test_settings_rejects_invalid_and_reserved_url_slugs(string $slug): void
+    {
+        $request = $this->requestWithJsonBody(
+            $this->request('POST', '/api/settings', ['authenticatedAs' => 1])->withAttribute('bypassCsrfToken', true),
+            ['huseyinfiliz-custom-profile-page.url_slug' => $slug]
+        );
+        $response = $this->send($request);
+        $this->assertSame(422, $response->getStatusCode(), (string) $response->getBody());
+    }
+
+    public function test_settings_empty_url_slug_resets_to_default(): void
+    {
+        $this->database()->table('settings')->updateOrInsert(
+            ['key' => 'huseyinfiliz-custom-profile-page.url_slug'],
+            ['value' => 'about-me']
+        );
+
+        $request = $this->requestWithJsonBody(
+            $this->request('POST', '/api/settings', ['authenticatedAs' => 1])->withAttribute('bypassCsrfToken', true),
+            ['huseyinfiliz-custom-profile-page.url_slug' => '']
+        );
+        $response = $this->send($request);
+        $this->assertSame(204, $response->getStatusCode(), (string) $response->getBody());
+        $this->assertFalse($this->database()->table('settings')->where('key', 'huseyinfiliz-custom-profile-page.url_slug')->exists());
+
+        $forumResponse = $this->send($this->request('GET', '/api'));
+        $this->assertSame(200, $forumResponse->getStatusCode());
+        $forumData = json_decode((string) $forumResponse->getBody(), true);
+        $this->assertSame('customPage', $forumData['data']['attributes']['huseyinfiliz-custom-profile-page.url_slug']);
+    }
+
+    public function test_settings_rejects_invalid_content_format(): void
+    {
+        $request = $this->requestWithJsonBody(
+            $this->request('POST', '/api/settings', ['authenticatedAs' => 1])->withAttribute('bypassCsrfToken', true),
+            ['huseyinfiliz-custom-profile-page.content_format' => 'bbcode']
+        );
+        $response = $this->send($request);
+        $this->assertSame(422, $response->getStatusCode(), (string) $response->getBody());
+    }
 }
