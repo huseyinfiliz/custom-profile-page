@@ -1,1 +1,484 @@
+// Custom Profile Page Admin Panel (Awards-inspired layout for Flarum 2.1)
+@cpp-card-radius: 8px;
+@cpp-transition-speed: 180ms;
+@cpp-danger-color: #e74c3c;
 
+// Segmented pill tab bar matching AwardsAdminPage
+.CustomProfilePageAdminPage {
+  .ExtensionPage-tabs {
+    margin-top: 24px;
+
+    .Tabs-nav {
+      display: flex;
+      gap: 6px;
+      background: var(--control-bg);
+      padding: 4px;
+      border-radius: @cpp-card-radius;
+      overflow-x: auto;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .Tabs-tab {
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--muted-color);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all @cpp-transition-speed;
+      flex: 1;
+      white-space: nowrap;
+      min-width: fit-content;
+
+      .Tabs-tabIcon {
+        font-size: 14px;
+        opacity: 1;
+      }
+
+      &:hover {
+        color: var(--link-color);
+        background: rgba(0, 0, 0, 0.03);
+      }
+
+      &[active] {
+        color: var(--primary-color);
+        --button-color: var(--primary-color);
+        --link-color: var(--primary-color);
+        background: var(--body-bg);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        font-weight: 700;
+      }
+
+      @media (max-width: 768px) {
+        padding: 10px 14px;
+        font-size: 13px;
+      }
+    }
+
+    .Tabs-divider {
+      display: none;
+    }
+
+    .Tabs-content {
+      padding-top: 0;
+    }
+
+    .ExtensionPage-permissions {
+      padding: 0;
+    }
+  }
+}
+
+.huseyinfiliz-custom-profile-page {
+  .CppAdmin-card {
+    background: var(--body-bg);
+    border: 1px solid var(--control-bg);
+    border-radius: @cpp-card-radius;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    padding: 24px;
+    min-height: 360px;
+
+    .container {
+      max-width: 100%;
+      width: 100%;
+      padding: 0;
+    }
+
+    @media (max-width: 768px) {
+      padding: 16px;
+    }
+  }
+
+  .ExtensionPage-settings {
+    margin-top: 0;
+    padding: 0;
+
+    input,
+    select,
+    textarea,
+    .ColorInput {
+      max-width: 100%;
+      width: 100%;
+    }
+  }
+
+  .AdminPage-settingsForm--sectioned {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .SettingsSection {
+    --settings-section-body-max-width: 100%;
+    background: var(--body-bg);
+    border: 1px solid var(--control-bg);
+    border-radius: @cpp-card-radius;
+    padding: 20px;
+    margin: 0;
+    gap: 16px;
+
+    &-header {
+      max-width: 100%;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--control-bg);
+    }
+
+    &-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--heading-color, var(--text-color));
+      gap: 10px;
+    }
+
+    &-icon {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+      border-radius: 6px;
+      color: var(--primary-color);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    &-description {
+      margin: 6px 0 0;
+      font-size: 13px;
+    }
+
+    &-body {
+      gap: 18px;
+    }
+  }
+
+  .IconInput {
+    max-width: 100%;
+    width: 100%;
+
+    &-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .FormControl {
+        flex: 1;
+      }
+    }
+  }
+
+  .CppAdmin-templateInput {
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    resize: vertical;
+    min-height: 280px;
+  }
+
+  .Form-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 0;
+    padding-top: 4px;
+  }
+
+  // Live tab preview card
+  .CppAdmin-preview {
+    background: color-mix(in srgb, var(--control-bg) 55%, transparent);
+    border: 1px dashed var(--control-bg);
+    border-radius: 6px;
+    padding: 14px 16px;
+
+    &-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted-color);
+      margin-bottom: 10px;
+    }
+
+    &-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    &-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--body-bg);
+      border: 1px solid var(--control-bg);
+      border-radius: 6px;
+      color: var(--primary-color);
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    &-url {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: var(--body-bg);
+      color: var(--muted-color);
+      border: 1px solid var(--control-bg);
+    }
+  }
+
+  // Pages management tab (Awards CardList pattern)
+  .CppAdmin-sectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--control-bg);
+    gap: 12px;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--heading-color, var(--text-color));
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  }
+
+  .CppAdmin-headingIcon {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+    border-radius: 6px;
+    color: var(--primary-color);
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .CppAdmin-countBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--control-bg);
+    color: var(--muted-color);
+  }
+
+  .CppAdmin-cardList {
+    --cpp-grid-cols: 1.5fr 2fr 140px 104px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    @media (max-width: 1024px) {
+      --cpp-grid-cols: 1.4fr 1.6fr 120px 96px;
+    }
+
+    &-header {
+      display: grid;
+      grid-template-columns: var(--cpp-grid-cols);
+      gap: 12px;
+      padding: 12px 16px;
+      background: color-mix(in srgb, var(--control-bg) 55%, transparent);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted-color);
+      align-items: center;
+
+      @media (max-width: 768px) {
+        display: none;
+      }
+    }
+
+    &-headerActions {
+      text-align: end;
+    }
+
+    &-item {
+      background: var(--body-bg);
+      border: 1px solid var(--control-bg);
+      border-radius: @cpp-card-radius;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: var(--cpp-grid-cols);
+      gap: 12px;
+      align-items: center;
+      transition: all @cpp-transition-speed;
+
+      &:hover {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transform: translateY(-1px);
+        border-color: var(--primary-color);
+      }
+
+      @media (max-width: 768px) {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 16px;
+        gap: 10px;
+      }
+    }
+
+    &-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-color);
+      min-width: 0;
+
+      &--muted {
+        color: var(--muted-color);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      &--preview {
+        overflow: hidden;
+      }
+    }
+
+    &-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+
+      .Button {
+        padding: 6px 9px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        transition: all @cpp-transition-speed;
+
+        &--danger {
+          background: color-mix(in srgb, @cpp-danger-color 10%, transparent);
+          color: @cpp-danger-color;
+
+          &:hover {
+            background: @cpp-danger-color;
+            color: #fff;
+          }
+        }
+      }
+
+      @media (max-width: 768px) {
+        justify-content: flex-start;
+
+        .Button {
+          flex: 1;
+        }
+      }
+    }
+  }
+
+  .CppAdmin-avatar {
+    .Avatar--size(36px);
+    flex-shrink: 0;
+  }
+
+  .CppAdmin-userMeta {
+    min-width: 0;
+  }
+
+  .CppAdmin-userName {
+    font-weight: 600;
+    color: var(--heading-color, var(--text-color));
+    font-size: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .CppAdmin-userHandle {
+    font-size: 12px;
+    color: var(--muted-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .CppAdmin-snippet {
+    font-size: 13px;
+    color: var(--text-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &--empty {
+      color: var(--muted-color);
+      font-style: italic;
+    }
+  }
+
+  .CppAdmin-emptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted-color);
+
+    .icon,
+    i {
+      font-size: 32px;
+      margin-bottom: 10px;
+      opacity: 0.5;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .CppAdmin-loadMore {
+    text-align: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--control-bg);
+
+    .Button {
+      padding: 8px 24px;
+    }
+  }
+}
