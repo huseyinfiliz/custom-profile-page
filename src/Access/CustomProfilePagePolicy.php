@@ -9,7 +9,7 @@ use HuseyinFiliz\CustomProfilePage\CustomProfilePage;
 class CustomProfilePagePolicy extends AbstractPolicy
 {
     /**
-     * Permission kontrolü ile görüntüleme.
+     * Check whether the actor can view a custom profile page.
      */
     public function view(User $actor, CustomProfilePage $page)
     {
@@ -29,7 +29,7 @@ class CustomProfilePagePolicy extends AbstractPolicy
     }
 
     /**
-     * Sayfa düzenleme yetkisi.
+     * Check whether the actor can update a custom profile page.
      */
     public function update(User $actor, CustomProfilePage $page)
     {
@@ -45,7 +45,7 @@ class CustomProfilePagePolicy extends AbstractPolicy
     }
 
     /**
-     * Sayfa oluşturma yetkisi.
+     * Check whether the actor can create a custom profile page.
      */
     public function create(User $actor, CustomProfilePage $page)
     {
@@ -63,7 +63,7 @@ class CustomProfilePagePolicy extends AbstractPolicy
     }
 
     /**
-     * Sayfa silme yetkisi.
+     * Check whether the actor can delete a custom profile page.
      */
     public function delete(User $actor, CustomProfilePage $page)
     {

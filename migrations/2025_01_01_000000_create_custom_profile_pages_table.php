@@ -13,8 +13,7 @@ return [
                 $table->unsignedInteger('user_id')->unique();
                 $table->text('content')->nullable();
 
-                // ✅ Timestamps ekle
-                $table->timestamps(); // created_at ve updated_at otomatik ekler
+                $table->timestamps();
 
                 // Foreign key
                 $table->foreign('user_id')
