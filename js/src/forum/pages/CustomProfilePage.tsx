@@ -3,7 +3,6 @@ import app from 'flarum/forum/app';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Button from 'flarum/common/components/Button';
 import extractText from 'flarum/common/utils/extractText';
-import EditCustomPageModal from '../components/EditCustomPageModal';
 import type CustomProfilePageModel from '../models/CustomProfilePage';
 import type User from 'flarum/common/models/User';
 import type Mithril from 'mithril';
@@ -167,7 +166,7 @@ export default class CustomProfilePage extends UserPage {
               icon="fas fa-edit"
               onclick={() => {
                 if (!this.user) return;
-                app.modal.show(EditCustomPageModal, {
+                app.modal.show(() => import('../components/EditCustomPageModal'), {
                   user: this.user,
                   customPage: this.customPage,
                   onSave: (page: CustomProfilePageModel) => {

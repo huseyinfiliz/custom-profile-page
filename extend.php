@@ -2,20 +2,21 @@
 
 namespace HuseyinFiliz\CustomProfilePage;
 
-use Flarum\Api\Context;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\UserResource;
-use Flarum\Api\Schema;
 use Flarum\Extend;
 use Flarum\Settings\Event\Saving as SettingsSaving;
 use Flarum\User\User;
 use HuseyinFiliz\CustomProfilePage\Access\CustomProfilePagePolicy;
 use HuseyinFiliz\CustomProfilePage\Api\Resource\CustomProfilePageResource;
+use HuseyinFiliz\CustomProfilePage\Api\Resource\ForumResourceFields;
+use HuseyinFiliz\CustomProfilePage\Api\Resource\UserResourceFields;
 use HuseyinFiliz\CustomProfilePage\Listener\ValidateSettings;
 
 return [
     (new Extend\Frontend('forum'))
         ->js(__DIR__.'/js/dist/forum.js')
+        ->jsDirectory(__DIR__.'/js/dist/forum')
         ->css(__DIR__.'/less/forum.less'),
 
     (new Extend\Frontend('admin'))
@@ -76,22 +77,10 @@ return [
         ),
 
     (new Extend\ApiResource(UserResource::class))
-        ->fields(fn () => [
-            Schema\Relationship\ToOne::make('customPage')
-                ->type('custom-profile-pages')
-                ->includable()
-                ->nullable(),
-        ]),
+        ->fields(UserResourceFields::class),
 
     (new Extend\ApiResource(ForumResource::class))
-        ->fields(fn () => [
-            Schema\Boolean::make('canEditOwnCustomPage')
-                ->get(fn ($model, Context $context) => $context->getActor()->hasPermission('user.editOwnCustomPage')),
-            Schema\Boolean::make('canViewCustomPage')
-                ->get(fn ($model, Context $context) => $context->getActor()->hasPermission('user.viewCustomPage')),
-            Schema\Boolean::make('canModerateCustomPage')
-                ->get(fn ($model, Context $context) => $context->getActor()->hasPermission('user.moderateCustomPage')),
-        ]),
+        ->fields(ForumResourceFields::class),
 
     new Extend\ApiResource(CustomProfilePageResource::class),
 
